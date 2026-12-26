@@ -79,6 +79,39 @@ services:
     networks:
       - backend
 
+  # Eureka Service Registry
+  eureka:
+    build:
+      context: ./eureka
+      dockerfile: Dockerfile
+    container_name: eureka
+    restart: on-failure
+    ports:
+      - "8761:8761"
+    networks:
+      - backend
+
+  # Config Server
+  configserver:
+    build:
+      context: ./configserver
+      dockerfile: Dockerfile
+    container_name: configserver
+    restart: on-failure
+    ports:
+      - "8888:8888"
+    environment:
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCHLOCATIONS: classpath:/config
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: guest
+      RABBITMQ_PASSWORD: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - backend
+
   # User Service
   user-service:
     build:
@@ -89,19 +122,23 @@ services:
     ports:
       - "8081:8081"
     environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://host.docker.internal:8888
+      MONGO_URI: mongodb://user-db:27017/user_db
+      SPRING_CONFIG_IMPORT: configserver:http://configserver:8888
+      EUREKA_URL: http://eureka:8761/eureka
       SPRING_DATA_MONGODB_URI: mongodb://user-db:27017/user_db
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
       user-db:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      configserver:
+        condition: service_started
+      eureka:
+        condition: service_started
     networks:
       - backend
 
@@ -115,7 +152,8 @@ services:
     ports:
       - "8082:8082"
     environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://host.docker.internal:8888
+      SPRING_CONFIG_IMPORT: configserver:http://configserver:8888
+      EUREKA_URL: http://eureka:8761/eureka
       DB_HOST: product-db
       DB_PORT: 3306
       DB_NAME: product_db
@@ -125,13 +163,15 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
       product-db:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      configserver:
+        condition: service_started
+      eureka:
+        condition: service_started
     networks:
       - backend
 
@@ -145,7 +185,8 @@ services:
     ports:
       - "8083:8083"
     environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://host.docker.internal:8888
+      SPRING_CONFIG_IMPORT: configserver:http://configserver:8888
+      EUREKA_URL: http://eureka:8761/eureka
       DB_HOST: order-db
       DB_PORT: 3306
       DB_NAME: order_db
@@ -155,13 +196,15 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
       order-db:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      configserver:
+        condition: service_started
+      eureka:
+        condition: service_started
     networks:
       - backend
 
