@@ -151,6 +151,8 @@ services:
         condition: service_healthy
       eureka:
         condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
     networks:
       - backend
 
@@ -184,6 +186,8 @@ services:
         condition: service_healthy
       eureka:
         condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
     networks:
       - backend
 
@@ -217,6 +221,8 @@ services:
         condition: service_healthy
       eureka:
         condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
     networks:
       - backend
 

@@ -6,6 +6,7 @@ import com.ecom_app.user.model.User;
 import com.ecom_app.user.dto.UserRequest;
 import com.ecom_app.user.dto.UserResponse;
 import com.ecom_app.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@Slf4j
 public class UserService {
 
     @Autowired
@@ -29,8 +31,10 @@ public class UserService {
 
         User user = userRepository.findById(String.valueOf(id)).orElse(null);
         if (user == null) {
+            log.error("User not found with id: {}", id);
             return null;
         }
+        log.trace("Fetching user with id {} : name is {}", user.getId(), user.getFirstName());
 
         return modelMapper.map(user, UserResponse.class);
     }
