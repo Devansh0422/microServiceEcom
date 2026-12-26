@@ -4,6 +4,7 @@ import com.microservices.order.clients.ProductServiceClient;
 import com.microservices.order.clients.UserServiceClient;
 import com.microservices.order.dto.ProductResponse;
 import com.microservices.order.dto.UserResponse;
+import com.microservices.order.exception.ResourceNotFoundException;
 import com.microservices.order.model.CartItem;
 // import com.microservices.order.model.Product;  // Product belongs to product-service microservice
 // import com.microservices.order.model.User;      // User belongs to user-service microservice
@@ -36,23 +37,9 @@ public class CartService {
 
     public boolean addToCart(String userId, CartItemRequest request) {
 
-        // TODO: Replace with actual product-service REST call
-         ProductResponse product = productServiceClient.getProductById(request.getProductid());
-
-        try {
-            product = productServiceClient.getProductById(
-                    request.getProductid()
-            );
-        } catch (IllegalArgumentException exception) {
-            if ("Product not found".equals(exception.getMessage())) {
-                return false;
-            }
-
-            throw exception;
-        }
-
+        ProductResponse product = productServiceClient.getProductById(request.getProductid());
         if (product == null) {
-            return false;
+            throw new ResourceNotFoundException("Product not found with id: " + request.getProductid());
         }
 //         if (product == null) { return false; }
         String productId = String.valueOf(request.getProductid());
@@ -69,7 +56,7 @@ public class CartService {
 
        UserResponse userResponse = userServiceClient.getUserDetails(userId);
        if (userResponse == null) {
-              return false;
+              throw new ResourceNotFoundException("User not found with id: " + userId);
        }
 
         // TODO: Replace with actual product-service REST call for price

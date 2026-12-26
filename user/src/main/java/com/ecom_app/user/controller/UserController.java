@@ -25,13 +25,15 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserResponse> getUser(@PathVariable String userId) {
+    public ResponseEntity<?> getUser(@PathVariable String userId) {
 
-       if(  userService.fetchUsers(userId) != null){
-
-           return new ResponseEntity<>(userService.fetchUsers(userId), HttpStatus.OK);
+       UserResponse user = userService.fetchUsers(userId);
+       if (user != null) {
+           return new ResponseEntity<>(user, HttpStatus.OK);
        }
-           return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+       return ResponseEntity
+               .status(HttpStatus.NOT_FOUND)
+               .body("User not found with id: " + userId);
     }
 
     @PostMapping

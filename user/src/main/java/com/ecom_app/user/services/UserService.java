@@ -28,8 +28,12 @@ public class UserService {
     public UserResponse fetchUsers(String id) {
 
         User user = userRepository.findById(String.valueOf(id)).orElse(null);
+        if (user == null) {
+            return null;
+        }
 
-        return modelMapper.map(user, UserResponse.class);}
+        return modelMapper.map(user, UserResponse.class);
+    }
 
     public String addUser(UserRequest userRequest) {
 

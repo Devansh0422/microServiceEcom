@@ -10,8 +10,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
-import java.util.Optional;
-
 @Configuration
 public class UserServiceClientConfig {
 
@@ -24,9 +22,11 @@ public class UserServiceClientConfig {
             @Qualifier("loadBalancedRestClientBuilder")
             RestClient.Builder builder) {
 
-        RestClient restClient = builder
+        RestClient restClient = builder.clone()
                 .baseUrl("http://user")
-                .defaultStatusHandler(HttpStatusCode::is4xxClientError,(req, response) -> Optional.empty())
+                .defaultStatusHandler(
+                        HttpStatusCode::isError,
+                        (req, response) -> RestClientErrorHandler.handleError("User service", req, response))
                 .build();
 
         RestClientAdapter adapter =

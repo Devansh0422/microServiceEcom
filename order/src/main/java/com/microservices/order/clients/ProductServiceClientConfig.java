@@ -124,6 +124,7 @@ import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
@@ -137,8 +138,11 @@ public class ProductServiceClientConfig {
             @Qualifier("loadBalancedRestClientBuilder")
             RestClient.Builder builder) {
 
-        RestClient restClient = builder
+        RestClient restClient = builder.clone()
                 .baseUrl("http://product")
+                .defaultStatusHandler(
+                        HttpStatusCode::isError,
+                        (req, response) -> RestClientErrorHandler.handleError("Product service", req, response))
                 .build();
 
         RestClientAdapter adapter =

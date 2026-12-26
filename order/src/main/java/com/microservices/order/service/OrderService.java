@@ -2,6 +2,7 @@ package com.microservices.order.service;
 
 import com.microservices.order.clients.UserServiceClient;
 import com.microservices.order.dto.UserResponse;
+import com.microservices.order.exception.ResourceNotFoundException;
 import com.microservices.order.model.*;
 import com.microservices.order.dto.OrderItemDTO;
 import com.microservices.order.dto.OrderResponse;
@@ -29,7 +30,7 @@ public class OrderService {
 
         List<CartItem> cartItems = cartService.getCart(userId);
         if (cartItems.isEmpty()) {
-            return Optional.empty();
+            throw new IllegalArgumentException("Cart is empty for user: " + userId);
         }
 
 //      Optional<User>  userOptional = userRepository.findById(Long.valueOf(userId));
@@ -41,7 +42,7 @@ public class OrderService {
 
         UserResponse userResponse = userServiceClient.getUserDetails(userId);
         if (userResponse == null) {
-            return Optional.empty();
+            throw new ResourceNotFoundException("User not found with id: " + userId);
         }
 
 
