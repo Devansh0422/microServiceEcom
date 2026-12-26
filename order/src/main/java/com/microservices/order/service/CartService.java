@@ -1,5 +1,9 @@
 package com.microservices.order.service;
 
+import com.microservices.order.clients.ProductServiceClient;
+import com.microservices.order.clients.UserServiceClient;
+import com.microservices.order.dto.ProductResponse;
+import com.microservices.order.dto.UserResponse;
 import com.microservices.order.model.CartItem;
 // import com.microservices.order.model.Product;  // Product belongs to product-service microservice
 // import com.microservices.order.model.User;      // User belongs to user-service microservice
@@ -20,31 +24,53 @@ import java.util.List;
 public class CartService {
 
     // Hardcoded values for user/product details (replace with actual microservice calls when integrated)
-    private static final String HARDCODED_USER_ID = "TEMP-USER-ID";
-    private static final String HARDCODED_PRODUCT_ID = "TEMP-PRODUCT-ID";
+    private final UserServiceClient userServiceClient; // Client to call user-service
     private static final BigDecimal HARDCODED_PRODUCT_PRICE = new BigDecimal("99.99");
     private static final int HARDCODED_STOCK_QUANTITY = 100;
 
     // private final ProductRepository productRepository;  // Product microservice repository — not in this service
     // private final UserRepository userRepository;        // User microservice repository — not in this service
     private final CartItemRepository cartItemRepository;
+    private final ProductServiceClient productServiceClient; // Client to call product-service
+
 
     public boolean addToCart(String userId, CartItemRequest request) {
 
         // TODO: Replace with actual product-service REST call
-        // Optional<Product> productopt = productRepository.findById(request.getProductid());
-        // if (productopt.isEmpty()) { return false; }
-        String productId = String.valueOf(request.getProductid());
+         ProductResponse product = productServiceClient.getProductById(request.getProductid());
 
-        // TODO: Replace with actual product-service REST call for stock check
-        // if (product.getStockQuantity() < request.getQuantity()) { return false; }
-        if (HARDCODED_STOCK_QUANTITY < request.getQuantity()) {
+        try {
+            product = productServiceClient.getProductById(
+                    request.getProductid()
+            );
+        } catch (IllegalArgumentException exception) {
+            if ("Product not found".equals(exception.getMessage())) {
+                return false;
+            }
+
+            throw exception;
+        }
+
+        if (product == null) {
             return false;
         }
+//         if (product == null) { return false; }
+        String productId = String.valueOf(request.getProductid());
+//
+//        // TODO: Replace with actual product-service REST call for stock check
+//         if (product.getStockQuantity() < request.getQuantity()) { return false; }
+////        if (HARDCODED_STOCK_QUANTITY < request.getQuantity()) {
+////            return false;
+//        }
 
         // TODO: Replace with actual user-service REST call
         // Optional<User> userOpt = userRepository.findById(Long.valueOf(userId));
         // if (userOpt.isEmpty()) { return false; }
+
+       UserResponse userResponse = userServiceClient.getUserDetails(userId);
+       if (userResponse == null) {
+              return false;
+       }
 
         // TODO: Replace with actual product-service REST call for price
         // BigDecimal productPrice = product.getPrice();

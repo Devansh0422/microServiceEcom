@@ -50,15 +50,26 @@ public class ProductService {
                 .map(product -> modelMapper.map(product, ProductResponse.class)).toList();
     }
 
-    public ProductResponse getProductById(Long id) {
+//    public ProductResponse getProductById(String id) {
+//
+//        Product product = productRepository.findById(Long.valueOf(id)).orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+//        return modelMapper.map(product, ProductResponse.class);
+//    }
+public ProductResponse getProductById(String id) {
 
-        Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
-        return modelMapper.map(product, ProductResponse.class);
+    Product product = productRepository.findByIdAndActiveTrue(Long.valueOf(id))
+            .orElse(null);
+
+    if (product == null) {
+        return null;
     }
 
-    public boolean deleteProduct(Long id) {
+    return modelMapper.map(product, ProductResponse.class);
+}
 
-        return productRepository.findById(id).map(p -> {
+    public boolean deleteProduct(String id) {
+
+        return productRepository.findById(Long.valueOf(id)).map(p -> {
             p.setActive(false);
             productRepository.save(p);
             return true;}).orElse(false);

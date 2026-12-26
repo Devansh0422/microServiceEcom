@@ -27,9 +27,15 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductResponse> fetchProductById(@PathVariable Long id) {
+    public ResponseEntity<?> fetchProductById(@PathVariable String id) {
 
         ProductResponse response = productService.getProductById(id);
+
+        if (response == null) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body("Product not found with id: " + id);
+        }
 
         return ResponseEntity.ok(response);
     }
@@ -53,17 +59,17 @@ public class ProductController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponse> updateProduct(
-            @PathVariable Long id,
+            @PathVariable String id,
             @RequestBody ProductRequest product
     ) {
 
-        return productService.updateProduct(id, product)
+        return productService.updateProduct(Long.valueOf(id), product)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<String> deleteProduct(@PathVariable String id) {
 
         boolean deleted = productService.deleteProduct(id);
 

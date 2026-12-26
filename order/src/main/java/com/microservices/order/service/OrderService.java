@@ -1,5 +1,7 @@
 package com.microservices.order.service;
 
+import com.microservices.order.clients.UserServiceClient;
+import com.microservices.order.dto.UserResponse;
 import com.microservices.order.model.*;
 import com.microservices.order.dto.OrderItemDTO;
 import com.microservices.order.dto.OrderResponse;
@@ -20,6 +22,7 @@ public class OrderService {
 
     private final  CartService cartService;
     private final OrderRepository orderRepository;
+    private final UserServiceClient userServiceClient;
 //    // private final UserRepository userRepository;
 
     public Optional<OrderResponse> createOrder(String userId) {
@@ -35,6 +38,12 @@ public class OrderService {
 //        }
 
 //        String userId = userOptional.get();
+
+        UserResponse userResponse = userServiceClient.getUserDetails(userId);
+        if (userResponse == null) {
+            return Optional.empty();
+        }
+
 
         BigDecimal totalPrice = cartItems.stream().map(CartItem::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
 
