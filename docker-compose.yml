@@ -135,7 +135,7 @@ services:
       - "8081:8081"
     environment:
       MONGO_URI: mongodb://user-db:27017/user_db
-      SPRING_CONFIG_IMPORT: configserver:http://configserver:8888
+      CONFIG_SERVER_URL: http://configserver:8888
       EUREKA_URL: http://eureka:8761/eureka
       SPRING_MONGODB_URI: mongodb://user-db:27017/user_db
       SPRING_RABBITMQ_HOST: rabbitmq
@@ -164,7 +164,7 @@ services:
     ports:
       - "8082:8082"
     environment:
-      SPRING_CONFIG_IMPORT: configserver:http://configserver:8888
+      CONFIG_SERVER_URL: http://configserver:8888
       EUREKA_URL: http://eureka:8761/eureka
       DB_HOST: product-db
       DB_PORT: 3306
@@ -197,7 +197,7 @@ services:
     ports:
       - "8083:8083"
     environment:
-      SPRING_CONFIG_IMPORT: configserver:http://configserver:8888
+      CONFIG_SERVER_URL: http://configserver:8888
       EUREKA_URL: http://eureka:8761/eureka
       DB_HOST: order-db
       DB_PORT: 3306
