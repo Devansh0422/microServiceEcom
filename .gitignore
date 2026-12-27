@@ -3,3 +3,4 @@ logs/
 .env
 
 evaluate-loki/.data/
+evaluate-prometheus/.data/
