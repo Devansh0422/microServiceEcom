@@ -46,7 +46,7 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   │   │   │           └── apigateway/
 │   │   │   │               └── ApigatewayApplication.java
 │   │   │   └── resources/
-│   │   │       └── application.properties
+│   │   │       └── application.yml
 │   │   └── test/
 │   │       └── java/
 │   │           └── com/
