@@ -1,6 +1,6 @@
 # microServiceEcom
 
-An e-commerce microservices application built with **Java 21**, **Spring Boot 4.0.8**, and **Spring Cloud 2025.1**, containerized with Docker Compose and paired with local observability stacks using **Prometheus**, **Loki**, **Grafana Alloy**, **Grafana**, and **Silo** (S3-compatible object storage).
+An e-commerce microservices application built with **Java 21**, **Spring Boot 4.0.8**, and **Spring Cloud 2025.1**, containerized with Docker Compose and paired with local observability stacks using **Prometheus**, **Loki**, **Grafana Alloy**, **Grafana**, **Silo** (S3-compatible object storage), and **Zipkin**.
 
 ## Architecture
 
@@ -15,37 +15,243 @@ An e-commerce microservices application built with **Java 21**, **Spring Boot 4.
 | `order-service` | `8083` | MySQL 8.0 (`order-db`, host port `3308`, database `order_db`) |
 | `rabbitmq` | `5672` / `15672` | Message broker & Management UI |
 
-All three domain services write rolling logs to `./logs/` and expose Spring Boot Actuator endpoints (`management.endpoints.web.exposure.include=*`), including `/actuator/prometheus` via `micrometer-registry-prometheus`.
+All three domain services write rolling logs to `./logs/`, export distributed traces to **Zipkin** (`spring-boot-starter-zipkin`, `management.tracing.sampling.probability=1.0`), and expose Spring Boot Actuator endpoints (`management.endpoints.web.exposure.include=*`), including `/actuator/prometheus` via `micrometer-registry-prometheus`.
 
 ### Observability Stacks
 
 The repository includes two standalone Compose setups (run **only one at a time**, as they share host ports `3000`, `3100`, `3101`, `9000`, `9001`, and `12345`):
 
-- **`evaluate-prometheus/`** *(full stack — recommended)*: Prometheus + Grafana + Loki in **simple scalable mode** (`read`, `write`, `backend`) + Nginx gateway + Grafana Alloy + Silo + `flog`
+- **`evaluate-prometheus/`** *(full stack — recommended)*: Prometheus + Grafana + Loki in **simple scalable mode** (`read`, `write`, `backend`) + Nginx gateway + Grafana Alloy + Silo + Zipkin + `flog` *(joins the external `microserviceecom_backend` network, so start the root stack first)*
 - **`evaluate-loki/`** *(logs only)*: Grafana + Loki in **monolithic mode** (`-target=all`) + Nginx gateway + Grafana Alloy + Silo + `flog`
 
 ## Repository Structure
 
+> This section is automatically updated on every push to `main` by [update-readme.yml](.github/workflows/update-readme.yml) using [update-readme-structure.mjs](scripts/update-readme-structure.mjs). Run `node scripts/update-readme-structure.mjs` to refresh it locally.
+
+<!-- PROJECT_STRUCTURE_START -->
 ```text
 .
 ├── configserver/             # Spring Cloud Config Server + service configs
+│   ├── .mvn/
+│   │   └── wrapper/
+│   │       └── maven-wrapper.properties
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/
+│   │   │   │       └── microservices/
+│   │   │   │           └── configserver/
+│   │   │   │               └── ConfigserverApplication.java
+│   │   │   └── resources/
+│   │   │       ├── config/
+│   │   │       │   ├── order-local.properties
+│   │   │       │   ├── order.properties
+│   │   │       │   ├── product-local.properties
+│   │   │       │   ├── product.properties
+│   │   │       │   ├── user-local.properties
+│   │   │       │   └── user.properties
+│   │   │       └── application.properties
+│   │   └── test/
+│   │       └── java/
+│   │           └── com/
+│   │               └── microservices/
+│   │                   └── configserver/
+│   │                       └── ConfigserverApplicationTests.java
+│   ├── .gitattributes
+│   ├── .gitignore
+│   ├── Dockerfile
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
 ├── eureka/                   # Eureka Discovery Server
-├── user/                     # User microservice (MongoDB)
-├── product/                  # Product microservice (MySQL)
-├── order/                    # Order & Cart microservice (MySQL)
-├── docker-compose.yml        # Application stack + databases + RabbitMQ
-├── evaluate-prometheus/      # Prometheus + Loki (read/write/backend) + Alloy + Grafana + Silo
-│   ├── docker-compose.yaml
-│   ├── grafana/datasources/datasources.yml
-│   ├── logging/alloy-local-config.yaml
-│   ├── logging/loki-config.yaml
-│   └── prometheus/prometheus.yml
+│   ├── .mvn/
+│   │   └── wrapper/
+│   │       └── maven-wrapper.properties
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/
+│   │   │   │       └── microservices/
+│   │   │   │           └── EurekaApplication.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   │       └── java/
+│   │           └── com/
+│   │               └── microservices/
+│   │                   └── eureka/
+│   │                       └── EurekaApplicationTests.java
+│   ├── .gitattributes
+│   ├── .gitignore
+│   ├── Dockerfile
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
 ├── evaluate-loki/            # Loki (monolithic) + Alloy + Grafana + Silo
-│   ├── docker-compose.yaml
 │   ├── alloy-local-config.yaml
+│   ├── docker-compose.yaml
 │   └── loki-config.yaml
-└── logs/                     # Rolling service logs (gitignored)
+├── evaluate-prometheus/      # Prometheus + Loki (read/write/backend) + Alloy + Grafana + Silo + Zipkin
+│   ├── grafana/
+│   │   └── datasources/
+│   │       └── datasources.yml
+│   ├── logging/
+│   │   ├── alloy-local-config.yaml
+│   │   └── loki-config.yaml
+│   ├── prometheus/
+│   │   └── prometheus.yml
+│   └── docker-compose.yaml
+├── order/                    # Order & Cart microservice (MySQL)
+│   ├── .mvn/
+│   │   └── wrapper/
+│   │       └── maven-wrapper.properties
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/
+│   │   │   │       └── microservices/
+│   │   │   │           └── order/
+│   │   │   │               ├── clients/
+│   │   │   │               │   ├── ProductServiceClient.java
+│   │   │   │               │   ├── ProductServiceClientConfig.java
+│   │   │   │               │   ├── RestClientConfig.java
+│   │   │   │               │   ├── RestClientErrorHandler.java
+│   │   │   │               │   ├── UserServiceClient.java
+│   │   │   │               │   └── UserServiceClientConfig.java
+│   │   │   │               ├── config/
+│   │   │   │               │   ├── AppConfig.java
+│   │   │   │               │   └── AppConstant.java
+│   │   │   │               ├── controller/
+│   │   │   │               │   ├── CartController.java
+│   │   │   │               │   ├── MessageController.java
+│   │   │   │               │   └── OrderController.java
+│   │   │   │               ├── dto/
+│   │   │   │               │   ├── AddressDTO.java
+│   │   │   │               │   ├── CartItemRequest.java
+│   │   │   │               │   ├── OrderItemDTO.java
+│   │   │   │               │   ├── OrderResponse.java
+│   │   │   │               │   ├── ProductResponse.java
+│   │   │   │               │   └── UserResponse.java
+│   │   │   │               ├── exception/
+│   │   │   │               │   ├── DownstreamServiceException.java
+│   │   │   │               │   ├── GlobalExceptionHandler.java
+│   │   │   │               │   └── ResourceNotFoundException.java
+│   │   │   │               ├── model/
+│   │   │   │               │   ├── CartItem.java
+│   │   │   │               │   ├── Order.java
+│   │   │   │               │   ├── OrderItem.java
+│   │   │   │               │   ├── OrderStatus.java
+│   │   │   │               │   └── UserRole.java
+│   │   │   │               ├── repository/
+│   │   │   │               │   ├── CartItemRepository.java
+│   │   │   │               │   └── OrderRepository.java
+│   │   │   │               ├── service/
+│   │   │   │               │   ├── CartService.java
+│   │   │   │               │   └── OrderService.java
+│   │   │   │               └── OrderApplication.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   │       └── java/
+│   │           └── com/
+│   │               └── microservices/
+│   │                   └── order/
+│   │                       └── OrderApplicationTests.java
+│   ├── .gitattributes
+│   ├── .gitignore
+│   ├── Dockerfile
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
+├── product/                  # Product microservice (MySQL)
+│   ├── .mvn/
+│   │   └── wrapper/
+│   │       └── maven-wrapper.properties
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/
+│   │   │   │       └── microservices/
+│   │   │   │           └── product/
+│   │   │   │               ├── config/
+│   │   │   │               │   ├── AppConfig.java
+│   │   │   │               │   └── AppConstant.java
+│   │   │   │               ├── controller/
+│   │   │   │               │   ├── MessageController.java
+│   │   │   │               │   └── ProductController.java
+│   │   │   │               ├── dto/
+│   │   │   │               │   ├── ProductRequest.java
+│   │   │   │               │   └── ProductResponse.java
+│   │   │   │               ├── model/
+│   │   │   │               │   └── Product.java
+│   │   │   │               ├── repository/
+│   │   │   │               │   └── ProductRepository.java
+│   │   │   │               ├── service/
+│   │   │   │               │   └── ProductService.java
+│   │   │   │               └── ProductApplication.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   │       └── java/
+│   │           └── com/
+│   │               └── microservices/
+│   │                   └── product/
+│   │                       └── ProductApplicationTests.java
+│   ├── .gitattributes
+│   ├── .gitignore
+│   ├── Dockerfile
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
+├── user/                     # User microservice (MongoDB)
+│   ├── .mvn/
+│   │   └── wrapper/
+│   │       └── maven-wrapper.properties
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/
+│   │   │   │       └── ecom_app/
+│   │   │   │           └── user/
+│   │   │   │               ├── config/
+│   │   │   │               │   ├── AppConfig.java
+│   │   │   │               │   └── AppConstant.java
+│   │   │   │               ├── controller/
+│   │   │   │               │   ├── MessageController.java
+│   │   │   │               │   └── UserController.java
+│   │   │   │               ├── dto/
+│   │   │   │               │   ├── AddressDTO.java
+│   │   │   │               │   ├── UserRequest.java
+│   │   │   │               │   └── UserResponse.java
+│   │   │   │               ├── model/
+│   │   │   │               │   ├── Address.java
+│   │   │   │               │   ├── User.java
+│   │   │   │               │   └── UserRole.java
+│   │   │   │               ├── repository/
+│   │   │   │               │   └── UserRepository.java
+│   │   │   │               ├── services/
+│   │   │   │               │   └── UserService.java
+│   │   │   │               └── UserApplication.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   │       └── java/
+│   │           └── com/
+│   │               └── ecom_app/
+│   │                   └── user/
+│   │                       └── UserApplicationTests.java
+│   ├── .gitattributes
+│   ├── .gitignore
+│   ├── Dockerfile
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
+├── .gitignore
+├── body.json
+├── docker-compose.yml        # Application stack + databases + RabbitMQ
+└── README.md                 # Project documentation (structure auto-updated on push)
 ```
+<!-- PROJECT_STRUCTURE_END -->
 
 ## Prerequisites
 
@@ -79,7 +285,8 @@ docker compose -f evaluate-prometheus/docker-compose.yaml up -d
 Check readiness:
 
 - Grafana: <http://localhost:3000> (pre-provisioned with **Prometheus** and **Loki** datasources)
-- Prometheus: <http://localhost:9090> (`Targets` scrapes `user-service`, `product-service`, and `order-service` every `3s`)
+- Prometheus: <http://localhost:9090> (`Targets` scrapes `user-service`, `product-service`, and `order-service` every `15s`)
+- Zipkin UI: <http://localhost:9411> (distributed traces from `user-service`, `product-service`, and `order-service`)
 - Loki Gateway: <http://localhost:3100> (requires header `X-Scope-OrgID: tenant1`)
 - Loki Read readiness: <http://localhost:3101/ready>
 - Loki Write readiness: <http://localhost:3102/ready>
