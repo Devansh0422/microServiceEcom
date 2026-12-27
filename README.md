@@ -99,7 +99,8 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   │   │   ├── java/
 │   │   │   │   └── com/
 │   │   │   │       └── microservices/
-│   │   │   │           └── EurekaApplication.java
+│   │   │   │           └── eureka/
+│   │   │   │               └── EurekaApplication.java
 │   │   │   └── resources/
 │   │   │       └── application.properties
 │   │   └── test/
