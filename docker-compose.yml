@@ -226,6 +226,14 @@ services:
     networks:
       - backend
 
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - backend
+
 volumes:
   user-db-data:
   product-db-data:
