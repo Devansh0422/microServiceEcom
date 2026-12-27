@@ -31,7 +31,10 @@ The repository includes two standalone Compose setups (run **only one at a time*
 <!-- PROJECT_STRUCTURE_START -->
 ```text
 .
-├── configserver/             # Spring Cloud Config Server + service configs
+├── .github/                         # GitHub Actions workflows
+│   └── workflows/
+│       └── update-readme.yml        # Auto-updates this tree on push
+├── configserver/                    # Spring Cloud Config Server + service configs
 │   ├── .mvn/
 │   │   └── wrapper/
 │   │       └── maven-wrapper.properties
@@ -63,7 +66,7 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   ├── mvnw
 │   ├── mvnw.cmd
 │   └── pom.xml
-├── eureka/                   # Eureka Discovery Server
+├── eureka/                          # Eureka Discovery Server
 │   ├── .mvn/
 │   │   └── wrapper/
 │   │       └── maven-wrapper.properties
@@ -87,11 +90,11 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   ├── mvnw
 │   ├── mvnw.cmd
 │   └── pom.xml
-├── evaluate-loki/            # Loki (monolithic) + Alloy + Grafana + Silo
+├── evaluate-loki/                   # Loki (monolithic) + Alloy + Grafana + Silo
 │   ├── alloy-local-config.yaml
 │   ├── docker-compose.yaml
 │   └── loki-config.yaml
-├── evaluate-prometheus/      # Prometheus + Loki (read/write/backend) + Alloy + Grafana + Silo + Zipkin
+├── evaluate-prometheus/             # Prometheus + Loki (read/write/backend) + Alloy + Grafana + Silo + Zipkin
 │   ├── grafana/
 │   │   └── datasources/
 │   │       └── datasources.yml
@@ -101,7 +104,7 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   ├── prometheus/
 │   │   └── prometheus.yml
 │   └── docker-compose.yaml
-├── order/                    # Order & Cart microservice (MySQL)
+├── order/                           # Order & Cart microservice (MySQL)
 │   ├── .mvn/
 │   │   └── wrapper/
 │   │       └── maven-wrapper.properties
@@ -163,7 +166,7 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   ├── mvnw
 │   ├── mvnw.cmd
 │   └── pom.xml
-├── product/                  # Product microservice (MySQL)
+├── product/                         # Product microservice (MySQL)
 │   ├── .mvn/
 │   │   └── wrapper/
 │   │       └── maven-wrapper.properties
@@ -203,7 +206,9 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   ├── mvnw
 │   ├── mvnw.cmd
 │   └── pom.xml
-├── user/                     # User microservice (MongoDB)
+├── scripts/                         # Project automation scripts
+│   └── update-readme-structure.mjs  # Generates the README project structure tree
+├── user/                            # User microservice (MongoDB)
 │   ├── .mvn/
 │   │   └── wrapper/
 │   │       └── maven-wrapper.properties
@@ -248,8 +253,8 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   └── pom.xml
 ├── .gitignore
 ├── body.json
-├── docker-compose.yml        # Application stack + databases + RabbitMQ
-└── README.md                 # Project documentation (structure auto-updated on push)
+├── docker-compose.yml               # Application stack + databases + RabbitMQ
+└── README.md                        # Project documentation (structure auto-updated on push)
 ```
 <!-- PROJECT_STRUCTURE_END -->
 
