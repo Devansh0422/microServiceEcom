@@ -4,6 +4,8 @@ services:
     image: mongo:7
     container_name: user-db
     restart: always
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    mem_limit: 320m
     ports:
       - "27017:27017"
     environment:
@@ -23,6 +25,8 @@ services:
     image: mysql:8.0
     container_name: product-db
     restart: always
+    command: ["--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=50"]
+    mem_limit: 256m
     ports:
       - "3307:3306"
     environment:
@@ -43,6 +47,8 @@ services:
     image: mysql:8.0
     container_name: order-db
     restart: always
+    command: ["--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=50"]
+    mem_limit: 256m
     ports:
       - "3308:3306"
     environment:
@@ -63,6 +69,7 @@ services:
     image: rabbitmq:3-management
     container_name: rabbitmq
     restart: always
+    mem_limit: 256m
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -86,14 +93,26 @@ services:
       dockerfile: Dockerfile
     container_name: eureka
     restart: on-failure
+    mem_limit: 320m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=128m"
     ports:
       - "8761:8761"
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8761/"]
-      interval: 10s
+      test: ["CMD", "wget", "-q", "-T", "3", "--spider", "http://localhost:8761/"]
+      interval: 5s
       timeout: 5s
-      retries: 10
-      start_period: 20s
+      retries: 15
+      start_period: 10s
+    entrypoint:
+      - sh
+      - -c
+      - |
+        until wget -q -T 3 --spider http://configserver:8888/actuator/health; do echo "Waiting for configserver..."; sleep 2; done
+        exec java -jar app.jar
+    depends_on:
+      configserver:
+        condition: service_healthy
     networks:
       - backend
 
@@ -104,23 +123,31 @@ services:
       dockerfile: Dockerfile
     container_name: configserver
     restart: on-failure
+    mem_limit: 320m
     ports:
       - "8888:8888"
     environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=128m"
       SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCHLOCATIONS: classpath:/config
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: guest
       RABBITMQ_PASSWORD: guest
+    entrypoint:
+      - sh
+      - -c
+      - |
+        until nc -z -w 2 rabbitmq 5672; do echo "Waiting for rabbitmq..."; sleep 2; done
+        exec java -jar app.jar
     depends_on:
       rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8888/actuator/health"]
-      interval: 10s
+      test: ["CMD", "wget", "-q", "-T", "3", "--spider", "http://localhost:8888/actuator/health"]
+      interval: 5s
       timeout: 5s
-      retries: 10
-      start_period: 20s
+      retries: 15
+      start_period: 10s
     networks:
       - backend
 
@@ -131,17 +158,29 @@ services:
       dockerfile: Dockerfile
     container_name: user-service
     restart: on-failure
+    mem_limit: 384m
     ports:
       - "8081:8081"
     environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=160m"
       MONGO_URI: mongodb://user-db:27017/user_db
       CONFIG_SERVER_URL: http://configserver:8888
       EUREKA_URL: http://eureka:8761/eureka
+      ZIPKIN_URL: http://zipkin:9411/api/v2/spans
       SPRING_MONGODB_URI: mongodb://user-db:27017/user_db
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+    entrypoint:
+      - sh
+      - -c
+      - |
+        until nc -z -w 2 user-db 27017; do echo "Waiting for user-db..."; sleep 2; done
+        until nc -z -w 2 rabbitmq 5672; do echo "Waiting for rabbitmq..."; sleep 2; done
+        until wget -q -T 3 --spider http://configserver:8888/actuator/health; do echo "Waiting for configserver..."; sleep 2; done
+        until wget -q -T 3 --spider http://eureka:8761/; do echo "Waiting for eureka..."; sleep 2; done
+        exec java -jar app.jar
     depends_on:
       user-db:
         condition: service_healthy
@@ -151,6 +190,12 @@ services:
         condition: service_healthy
       eureka:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "--spider", "http://localhost:8081/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
     volumes:
       - ./logs:/app/logs
     networks:
@@ -163,11 +208,14 @@ services:
       dockerfile: Dockerfile
     container_name: product-service
     restart: on-failure
+    mem_limit: 384m
     ports:
       - "8082:8082"
     environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=160m"
       CONFIG_SERVER_URL: http://configserver:8888
       EUREKA_URL: http://eureka:8761/eureka
+      ZIPKIN_URL: http://zipkin:9411/api/v2/spans
       DB_HOST: product-db
       DB_PORT: 3306
       DB_NAME: product_db
@@ -177,6 +225,16 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+    entrypoint:
+      - sh
+      - -c
+      - |
+        until nc -z -w 2 product-db 3306; do echo "Waiting for product-db..."; sleep 2; done
+        until nc -z -w 2 rabbitmq 5672; do echo "Waiting for rabbitmq..."; sleep 2; done
+        until wget -q -T 3 --spider http://configserver:8888/actuator/health; do echo "Waiting for configserver..."; sleep 2; done
+        until wget -q -T 3 --spider http://eureka:8761/; do echo "Waiting for eureka..."; sleep 2; done
+        until wget -q -T 3 --spider http://user-service:8081/actuator/health; do echo "Waiting for user-service..."; sleep 2; done
+        exec java -jar app.jar
     depends_on:
       product-db:
         condition: service_healthy
@@ -186,6 +244,14 @@ services:
         condition: service_healthy
       eureka:
         condition: service_healthy
+      user-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "--spider", "http://localhost:8082/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
     volumes:
       - ./logs:/app/logs
     networks:
@@ -198,11 +264,14 @@ services:
       dockerfile: Dockerfile
     container_name: order-service
     restart: on-failure
+    mem_limit: 384m
     ports:
       - "8083:8083"
     environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=160m"
       CONFIG_SERVER_URL: http://configserver:8888
       EUREKA_URL: http://eureka:8761/eureka
+      ZIPKIN_URL: http://zipkin:9411/api/v2/spans
       DB_HOST: order-db
       DB_PORT: 3306
       DB_NAME: order_db
@@ -212,6 +281,17 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+    entrypoint:
+      - sh
+      - -c
+      - |
+        until nc -z -w 2 order-db 3306; do echo "Waiting for order-db..."; sleep 2; done
+        until nc -z -w 2 rabbitmq 5672; do echo "Waiting for rabbitmq..."; sleep 2; done
+        until wget -q -T 3 --spider http://configserver:8888/actuator/health; do echo "Waiting for configserver..."; sleep 2; done
+        until wget -q -T 3 --spider http://eureka:8761/; do echo "Waiting for eureka..."; sleep 2; done
+        until wget -q -T 3 --spider http://user-service:8081/actuator/health; do echo "Waiting for user-service..."; sleep 2; done
+        until wget -q -T 3 --spider http://product-service:8082/actuator/health; do echo "Waiting for product-service..."; sleep 2; done
+        exec java -jar app.jar
     depends_on:
       order-db:
         condition: service_healthy
@@ -221,16 +301,16 @@ services:
         condition: service_healthy
       eureka:
         condition: service_healthy
+      product-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "--spider", "http://localhost:8083/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
     volumes:
       - ./logs:/app/logs
-    networks:
-      - backend
-
-  zipkin:
-    image: openzipkin/zipkin
-    container_name: zipkin
-    ports:
-      - "9411:9411"
     networks:
       - backend
 
