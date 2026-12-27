@@ -34,6 +34,30 @@ The repository includes two standalone Compose setups (run **only one at a time*
 ├── .github/                         # GitHub Actions workflows
 │   └── workflows/
 │       └── update-readme.yml        # Auto-updates this tree on push
+├── apigateway/
+│   ├── .mvn/
+│   │   └── wrapper/
+│   │       └── maven-wrapper.properties
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/
+│   │   │   │       └── microservices/
+│   │   │   │           └── apigateway/
+│   │   │   │               └── ApigatewayApplication.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   │       └── java/
+│   │           └── com/
+│   │               └── microservices/
+│   │                   └── apigateway/
+│   │                       └── ApigatewayApplicationTests.java
+│   ├── .gitattributes
+│   ├── .gitignore
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
 ├── configserver/                    # Spring Cloud Config Server + service configs
 │   ├── .mvn/
 │   │   └── wrapper/
