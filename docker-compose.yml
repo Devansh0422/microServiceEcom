@@ -314,6 +314,39 @@ services:
     networks:
       - backend
 
+  # API Gateway
+  apigateway:
+    build:
+      context: ./apigateway
+      dockerfile: Dockerfile
+    container_name: apigateway
+    restart: on-failure
+    mem_limit: 320m
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=160m"
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_URL: http://eureka:8761/eureka
+      ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+    entrypoint:
+      - sh
+      - -c
+      - |
+        until wget -q -T 3 --spider http://eureka:8761/; do echo "Waiting for eureka..."; sleep 2; done
+        exec java -jar app.jar
+    depends_on:
+      eureka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "-w", "2", "localhost", "8080"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    networks:
+      - backend
+
 volumes:
   user-db-data:
   product-db-data:
