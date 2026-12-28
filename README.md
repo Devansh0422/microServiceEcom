@@ -44,8 +44,11 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   │   │   │   └── com/
 │   │   │   │       └── microservices/
 │   │   │   │           └── apigateway/
-│   │   │   │               └── ApigatewayApplication.java
+│   │   │   │               ├── ApigatewayApplication.java
+│   │   │   │               ├── JwtAuthFilter.java
+│   │   │   │               └── LoggingFilter.java
 │   │   │   └── resources/
+│   │   │       ├── application-local.yml
 │   │   │       └── application.yml
 │   │   └── test/
 │   │       └── java/
@@ -55,6 +58,7 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   │                       └── ApigatewayApplicationTests.java
 │   ├── .gitattributes
 │   ├── .gitignore
+│   ├── Dockerfile
 │   ├── mvnw
 │   ├── mvnw.cmd
 │   └── pom.xml
