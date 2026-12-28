@@ -327,16 +327,30 @@ services:
     environment:
       JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=160m"
       SPRING_PROFILES_ACTIVE: docker
+      CONFIG_SERVER_URL: http://configserver:8888
       EUREKA_URL: http://eureka:8761/eureka
+      EUREKA_SERVER_URL: http://eureka:8761
       ZIPKIN_URL: http://zipkin:9411/api/v2/spans
     entrypoint:
       - sh
       - -c
       - |
+        until wget -q -T 3 --spider http://configserver:8888/actuator/health; do echo "Waiting for configserver..."; sleep 2; done
         until wget -q -T 3 --spider http://eureka:8761/; do echo "Waiting for eureka..."; sleep 2; done
+        until wget -q -T 3 --spider http://user-service:8081/actuator/health; do echo "Waiting for user-service..."; sleep 2; done
+        until wget -q -T 3 --spider http://product-service:8082/actuator/health; do echo "Waiting for product-service..."; sleep 2; done
+        until wget -q -T 3 --spider http://order-service:8083/actuator/health; do echo "Waiting for order-service..."; sleep 2; done
         exec java -jar app.jar
     depends_on:
+      configserver:
+        condition: service_healthy
       eureka:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      order-service:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "nc", "-z", "-w", "2", "localhost", "8080"]

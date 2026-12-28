@@ -14,6 +14,12 @@ public class JwtAuthFilter implements WebFilter {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
 
+      // TEMPORARY: allow Eureka dashboard & static assets without a Bearer token
+      String path = exchange.getRequest().getPath().value();
+      if (path.startsWith("/eureka/")) {
+          return chain.filter(exchange);
+      }
+
       String authHeader =  exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
 
       if(authHeader == null || !authHeader.startsWith("Bearer ")) {
