@@ -1,42 +1,42 @@
-spring:
-  cloud:
-    gateway:
-      server:
-        webflux:
-          routes:
-            - id: user-service
-              uri: lb://user
-              predicates:
-                - Path=/api/users/**
-            - id: product-service
-              uri: lb://product
-              predicates:
-                - Path=/api/products/**
-            - id: order-service
-              uri: lb://order
-              predicates:
-                - Path=/api/orders/**,/api/cart/**
-            - id: eureka-server
-              uri: ${EUREKA_SERVER_URL:http://localhost:8761}
-              predicates:
-                - Path=/eureka/main
-              filters:
-                - SetPath=/
-            - id: eureka-server-static
-              uri: ${EUREKA_SERVER_URL:http://localhost:8761}
-              predicates:
-                - Path=/eureka/**
-
-server:
-  port: 8080
-
-eureka:
-  client:
-    service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
-
-management:
-  tracing:
-    export:
-      zipkin:
-        endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+#spring:
+#  cloud:
+#    gateway:
+#      server:
+#        webflux:
+#          routes:
+#            - id: user-service
+#              uri: lb://user
+#              predicates:
+#                - Path=/api/users/**
+#            - id: product-service
+#              uri: lb://product
+#              predicates:
+#                - Path=/api/products/**
+#            - id: order-service
+#              uri: lb://order
+#              predicates:
+#                - Path=/api/orders/**,/api/cart/**
+#            - id: eureka-server
+#              uri: ${EUREKA_SERVER_URL:http://localhost:8761}
+#              predicates:
+#                - Path=/eureka/main
+#              filters:
+#                - SetPath=/
+#            - id: eureka-server-static
+#              uri: ${EUREKA_SERVER_URL:http://localhost:8761}
+#              predicates:
+#                - Path=/eureka/**
+#
+#server:
+#  port: 8080
+#
+#eureka:
+#  client:
+#    service-url:
+#      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+#
+#management:
+#  tracing:
+#    export:
+#      zipkin:
+#        endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
