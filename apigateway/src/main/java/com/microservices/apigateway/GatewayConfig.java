@@ -5,6 +5,8 @@ import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 
 @Configuration
 public class GatewayConfig {
@@ -13,14 +15,19 @@ public class GatewayConfig {
     private String eurekaServerUrl;
 
     @Bean
-    public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
+    public RouteLocator customRouteLocator(RouteLocatorBuilder builder, Environment env) {
+        boolean isDocker = env.acceptsProfiles(Profiles.of("docker"));
+        String userUri = isDocker ? "lb://user" : "http://localhost:8081";
+        String orderUri = isDocker ? "lb://order" : "http://localhost:8083";
+        String productUri = isDocker ? "lb://product" : "http://localhost:8082";
+
         return builder.routes()
                 .route("user-service", r -> r.path("/api/users/**")
-                        .uri("lb://user"))
+                        .uri(userUri))
                 .route("order-service", r -> r.path("/api/orders/**", "/api/cart/**")
-                        .uri("lb://order"))
+                        .uri(orderUri))
                 .route("product-service", r -> r.path("/api/products/**")
-                        .uri("lb://product"))
+                        .uri(productUri))
                 .route("eureka-server", r -> r.path("/eureka/main")
                         .filters(f -> f.setPath("/"))
                         .uri(eurekaServerUrl))
