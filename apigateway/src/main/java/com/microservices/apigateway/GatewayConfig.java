@@ -22,11 +22,14 @@ public class GatewayConfig {
         String productUri = isDocker ? "lb://product" : "http://localhost:8082";
 
         return builder.routes()
-                .route("user-service", r -> r.path("/api/users/**")
+                .route("user-service", r -> r.path("/users/**")
+                        .filters(f -> f.rewritePath("^/users(?<segment>/?.*)", "/api/users${segment}"))
                         .uri(userUri))
-                .route("order-service", r -> r.path("/api/orders/**", "/api/cart/**")
+                .route("order-service", r -> r.path("/orders/**", "/cart/**")
+                        .filters(f -> f.rewritePath("^(?<segment>/.*)", "/api${segment}"))
                         .uri(orderUri))
-                .route("product-service", r -> r.path("/api/products/**")
+                .route("product-service", r -> r.path("/products/**")
+                        .filters(f -> f.rewritePath("^/products(?<segment>/?.*)", "/api/products${segment}"))
                         .uri(productUri))
                 .route("eureka-server", r -> r.path("/eureka/main")
                         .filters(f -> f.setPath("/"))
