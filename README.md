@@ -45,11 +45,11 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   │   │   │       └── microservices/
 │   │   │   │           └── apigateway/
 │   │   │   │               ├── ApigatewayApplication.java
+│   │   │   │               ├── GatewayConfig.java
 │   │   │   │               ├── JwtAuthFilter.java
 │   │   │   │               └── LoggingFilter.java
 │   │   │   └── resources/
-│   │   │       ├── application-local.yml
-│   │   │       └── application.yml
+│   │   │       └── application.properties
 │   │   └── test/
 │   │       └── java/
 │   │           └── com/
@@ -75,6 +75,8 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   │   │   │               └── ConfigserverApplication.java
 │   │   │   └── resources/
 │   │   │       ├── config/
+│   │   │       │   ├── apigateway-local.yml
+│   │   │       │   ├── apigateway.yml
 │   │   │       │   ├── order-local.properties
 │   │   │       │   ├── order.properties
 │   │   │       │   ├── product-local.properties
