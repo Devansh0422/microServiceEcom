@@ -27,16 +27,16 @@
 #              predicates:
 #                - Path=/eureka/**
 #
-#server:
-#  port: 8080
-#
-#eureka:
-#  client:
-#    service-url:
-#      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
-#
-#management:
-#  tracing:
-#    export:
-#      zipkin:
-#        endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  tracing:
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
