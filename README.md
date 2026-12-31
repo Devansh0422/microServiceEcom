@@ -45,6 +45,7 @@ The repository includes two standalone Compose setups (run **only one at a time*
 │   │   │   │       └── microservices/
 │   │   │   │           └── apigateway/
 │   │   │   │               ├── ApigatewayApplication.java
+│   │   │   │               ├── fallBackController.java
 │   │   │   │               ├── GatewayConfig.java
 │   │   │   │               ├── JwtAuthFilter.java
 │   │   │   │               └── LoggingFilter.java
