@@ -339,7 +339,7 @@ services:
         until wget -q -T 3 --spider http://eureka:8761/; do echo "Waiting for eureka..."; sleep 2; done
         until wget -q -T 3 --spider http://user-service:8081/actuator/health; do echo "Waiting for user-service..."; sleep 2; done
         until wget -q -T 3 --spider http://product-service:8082/actuator/health; do echo "Waiting for product-service..."; sleep 2; done
-        until wget -q -T 3 --spider http://order-service:8083/actuator/health; do echo "Waiting for order-service..."; sleep 2; done
+        until wget -q -T 3 --spider http://host.docker.internal:8083/actuator/health; do echo "Waiting for order (host.docker.internal:8083)..."; sleep 2; done
         exec java -jar app.jar
     depends_on:
       configserver:
@@ -349,8 +349,6 @@ services:
       user-service:
         condition: service_healthy
       product-service:
-        condition: service_healthy
-      order-service:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "nc", "-z", "-w", "2", "localhost", "8080"]

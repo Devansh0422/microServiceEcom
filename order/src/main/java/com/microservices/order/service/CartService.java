@@ -12,6 +12,7 @@ import com.microservices.order.dto.CartItemRequest;
 import com.microservices.order.repository.CartItemRepository;
 // import com.microservices.order.repository.ProductRepository;  // Not available in this microservice
 // import com.microservices.order.repository.UserRepository;     // Not available in this microservice
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,8 +35,9 @@ public class CartService {
     private final CartItemRepository cartItemRepository;
     private final ProductServiceClient productServiceClient; // Client to call product-service
 
-
+    @CircuitBreaker(name = "productService" , fallbackMethod = "addToCartFallBack")
     public boolean addToCart(String userId, CartItemRequest request) {
+
 
         ProductResponse product = productServiceClient.getProductById(request.getProductid());
         if (product == null) {
@@ -89,6 +91,12 @@ public class CartService {
         String productIdStr = String.valueOf(productId);
         cartItemRepository.deleteByUserIdAndProductId(userId, productIdStr);
         return true;
+    }
+
+    public boolean addToCartFallBack(String userId, CartItemRequest request, Exception t) {
+        // Log the error or handle it as needed
+       t.printStackTrace();
+       return false; // Indicate failure to add to cart
     }
 
     public List<CartItem> getCart(String userId) {
